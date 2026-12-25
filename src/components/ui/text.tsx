@@ -48,15 +48,15 @@ export function Copyable({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** Exact local time. Hovering shows the year and time zone. Only for data loaded in the browser. */
-export function Timestamp({ iso, className }: { iso: string; className?: string }) {
+/** Exact local time. Hovering shows the year and time zone, `full` always does. Only for data loaded in the browser. */
+export function Timestamp({ iso, full, className }: { iso: string; full?: boolean; className?: string }) {
   return (
     <time
       dateTime={iso}
       title={formatFullDateTime(iso)}
-      className={cn("font-mono text-data whitespace-nowrap", className)}
+      className={cn("font-mono text-data", !full && "whitespace-nowrap", className)}
     >
-      {formatDateTime(iso)}
+      {full ? formatFullDateTime(iso) : formatDateTime(iso)}
     </time>
   );
 }

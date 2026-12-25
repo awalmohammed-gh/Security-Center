@@ -1,9 +1,9 @@
 import { queryOptions, useMutation, useQuery, type Query, type QueryKey } from "@tanstack/react-query";
 import { can, responseAuthority, type Permission } from "@/domain/permissions";
-import type { ApplicationScope } from "@/domain/types";
+import type { ApplicationScope, ISODate } from "@/domain/types";
 import { resolveTimeRange, type TimeRange } from "@/lib/time-range";
 import { getServices } from "@/services";
-import type { AuditQuery, EventQuery, IncidentQuery, SecurityCenterService, Topic } from "@/services/contracts";
+import type { AuditQuery, EventFilter, EventQuery, IncidentQuery, SecurityCenterService, Topic } from "@/services/contracts";
 import { useWorkspace } from "@/state/workspace";
 
 /** Describes one read: how to name it, what it depends on, and how to load it. */
@@ -29,6 +29,14 @@ const readSteadily = <T>(
 
 type InRange<Q> = Omit<Q, "window"> & { range?: TimeRange };
 
+type AsOf = { asOf?: ISODate };
+
+/** Turns an event filter into a request. `asOf` shows the list as it was then. */
+const eventWindow = (range: TimeRange | undefined, asOf: ISODate | undefined) => ({
+  window: range && resolveTimeRange(range, asOf ? Date.parse(asOf) : undefined),
+  receivedUntil: asOf,
+});
+
 /**
  * Every read the console makes. Use as `useQuery(queries.incident(id))`.
  *
@@ -50,10 +58,16 @@ export const queries = {
   integrations: (scope: ApplicationScope) =>
     read(["integrations", scope], ["applications"], (s) => s.applications.integrations(scope)),
 
-  events: ({ range, ...query }: InRange<EventQuery>) =>
-    readSteadily(query.scope, ["events", range, query], ["events"], (s) =>
-      s.events.list({ ...query, window: range && resolveTimeRange(range) }),
+  events: ({ range, asOf, ...query }: InRange<EventQuery> & AsOf) =>
+    readSteadily(query.scope, ["events", range, asOf, query], ["events"], (s) =>
+      s.events.list({ ...query, ...eventWindow(range, asOf) }),
     ),
+  eventSummary: ({ range, asOf, ...filter }: InRange<EventFilter> & AsOf) =>
+    readSteadily(filter.scope, ["event-summary", range, asOf, filter], ["events"], (s) =>
+      s.events.summary({ ...filter, ...eventWindow(range, asOf) }),
+    ),
+  relatedEvents: (of: "event" | "incident", id: string, limit = 5) =>
+    read(["related-events", of, id, limit], ["events", "incidents"], (s) => s.events.related({ of, id, limit })),
   event: (id: string) => read(["event", id], ["events"], (s) => s.events.get(id)),
 
   overview: (scope: ApplicationScope, range: TimeRange) =>

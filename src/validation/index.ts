@@ -47,6 +47,24 @@ export const secondFactorSchema = {
 
 const MAX_RESTRICTION_MINUTES = 30 * 24 * 60;
 
+export const incidentTitleSchema = z
+  .string()
+  .trim()
+  .min(8, "Give a title of at least 8 characters.")
+  .max(120, "Keep the title under 120 characters.");
+
+export const suspensionSchema = z.object({
+  applicationId: z.string().min(1, "Choose the application this applies to."),
+  accountId: z.string().min(1, "Choose an account."),
+  reason: reasonSchema,
+  durationMinutes: z
+    .number()
+    .int()
+    .min(15, "The shortest suspension is 15 minutes.")
+    .max(MAX_RESTRICTION_MINUTES, "The longest suspension is 30 days."),
+  incidentId: z.string().optional(),
+});
+
 export const restrictionSchema = z.object({
   applicationId: z.string().min(1, "Choose the application this applies to."),
   ip: ipSchema,

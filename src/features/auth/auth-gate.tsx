@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Route } from "next";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { LogoMark } from "@/components/brand/logo";
 import { ErrorState } from "@/components/ui/states";
@@ -11,8 +11,9 @@ import { returnPath, START_PAGE } from "@/lib/return-path";
 import type { SignInSession } from "@/services/contracts";
 
 /** The page that belongs to a sign-in state. Remembers where the visitor wanted to go. */
-function pageFor(session: SignInSession, from: string): Route {
-  const { search } = window.location;
+function pageFor(session: SignInSession): Route {
+  // Read here and not with a hook: the address of an incident is unknown while the page is prepared in advance.
+  const { pathname: from, search } = window.location;
   if (session.status === "signed_in") return returnPath(search);
   if (session.status === "mfa_required") return `/mfa${search}` as Route;
   if (from === "/mfa") return `/login${search}` as Route;
@@ -29,7 +30,6 @@ function pageFor(session: SignInSession, from: string): Route {
 export function AuthGate({ needs, children }: { needs: SignInSession["status"]; children: ReactNode }) {
   const client = useQueryClient();
   const router = useRouter();
-  const pathname = usePathname();
   // Asked again every minute, so a sign-in that ran out is noticed on an idle screen.
   const { data: session, error, refetch, isFetching } = useQuery({
     ...queries.signIn(),
@@ -42,8 +42,8 @@ export function AuthGate({ needs, children }: { needs: SignInSession["status"]; 
       // The content is gone from the page by now. Drop the records behind it, too.
       client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "sign-in" });
     }
-    router.replace(pageFor(session, pathname));
-  }, [session, needs, client, router, pathname]);
+    router.replace(pageFor(session));
+  }, [session, needs, client, router]);
 
   if (session?.status === needs) return children;
   if (error && !session) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { FlaskConical, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button, IconButton } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/details";
@@ -81,7 +82,9 @@ export function TopBar() {
 
 /** Where the administrator is, starting with the application it is about. */
 function Breadcrumb() {
-  const place = locate(usePathname());
+  const pathname = usePathname();
+  const place = locate(pathname);
+  const below = place && pathname !== place.item.path ? pathname.slice(place.item.path.length + 1) : undefined;
   const { name, icon: Icon } = useScopeName();
   return (
     <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 md:block">
@@ -97,12 +100,26 @@ function Breadcrumb() {
               <span aria-hidden>/</span>
               {place.group}
             </li>
-            <li aria-current="page" className="flex min-w-0 items-center gap-2 text-secondary">
+            <li aria-current={below ? undefined : "page"} className="flex min-w-0 items-center gap-2 text-secondary">
               <span aria-hidden className="text-muted">
                 /
               </span>
-              <span className="truncate">{place.item.title}</span>
+              {below ? (
+                <Link href={place.item.path} className="truncate rounded-sm hover:text-ink hover:underline">
+                  {place.item.title}
+                </Link>
+              ) : (
+                <span className="truncate">{place.item.title}</span>
+              )}
             </li>
+            {below && (
+              <li aria-current="page" className="flex shrink-0 items-center gap-2 font-mono text-secondary">
+                <span aria-hidden className="text-muted">
+                  /
+                </span>
+                {decodeURIComponent(below)}
+              </li>
+            )}
           </>
         )}
       </ol>

@@ -1,14 +1,17 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { AppName } from "@/components/security/application";
 import { Severity } from "@/components/security/severity";
 import { IncidentStatusText } from "@/components/security/status";
 import { Timeline } from "@/components/security/timeline";
+import { Button } from "@/components/ui/button";
 import { Properties } from "@/components/ui/details";
 import { Sheet } from "@/components/ui/dialog";
 import { QueryView, Skeleton } from "@/components/ui/states";
 import { Copyable, Mono, Timestamp } from "@/components/ui/text";
+import { isClosed } from "@/domain/incidents";
 import type { Incident } from "@/domain/types";
 import { queries } from "@/hooks/queries";
 import type { RecordSheetProps } from "./record-preview";
@@ -23,6 +26,15 @@ export function IncidentSheet({ id, onClose }: RecordSheetProps) {
       recordId={id}
       eyebrow="Security incident"
       title={query.data?.title ?? id}
+      footer={
+        query.data && (
+          <Button asChild variant="primary">
+            <Link href={`/incidents/${id}`} onNavigate={onClose}>
+              {isClosed(query.data.status) ? "Open investigation record" : "Open investigation"}
+            </Link>
+          </Button>
+        )
+      }
     >
       <QueryView query={query} skeleton={<Skeleton className="h-96 rounded-md" />}>
         {(incident) => <IncidentDetails incident={incident} />}

@@ -20,8 +20,9 @@ npm run dev
 Open <http://localhost:3000> and sign in with one of the made-up accounts on the
 page. Their password and code are shown there. Never enter a real password.
 
-Sign-in, navigation, search, notifications and the dashboard work. The other
-pages follow phase by phase, and each says what it will offer until then.
+Sign-in, navigation, search, notifications, the dashboard, live activity and
+incident investigation work. The other pages follow phase by phase, and each
+says what it will offer until then.
 
 ## Check it
 
@@ -37,3 +38,4 @@ This runs the types, the lint rules, the tests and a production build.
 - [Phase 1: project foundation](docs/phase-1-foundation.md): the code explained
 - [Phase 2: sign-in and application shell](docs/phase-2-sign-in-and-shell.md): the code explained
 - [Phase 3: main dashboard](docs/phase-3-dashboard.md): the code explained
+- [Phase 4: live activity and incidents](docs/phase-4-activity-and-incidents.md): the code explained

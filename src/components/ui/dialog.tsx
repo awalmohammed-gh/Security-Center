@@ -76,6 +76,8 @@ interface ConfirmContent {
   reversibility: string;
   /** Further context, such as an approval or demonstration notice. */
   notice?: ReactNode;
+  /** Further choices, such as a duration. Shown before the reason. */
+  fields?: ReactNode;
   /** Must be typed to continue. For actions that affect more than one target. */
   confirmPhrase?: string;
   confirmLabel: string;
@@ -116,6 +118,7 @@ function ConfirmForm({
   effects,
   reversibility,
   notice,
+  fields,
   confirmPhrase,
   confirmLabel,
   tone = "destructive",
@@ -167,6 +170,7 @@ function ConfirmForm({
           <p className="text-data text-secondary">{reversibility}</p>
         </div>
         {notice}
+        {fields}
         <Field
           label="Reason"
           required

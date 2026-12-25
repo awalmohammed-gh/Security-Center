@@ -11,7 +11,7 @@ async function revoke({ service }: MockServices, sessionId: string, extent: "ses
     sessionId,
     extent,
     reason: REASON,
-    incidentId: "INC-1046",
+    incidentId: session.applicationId === "app_greenfarm" ? "INC-1046" : undefined,
     expectedVersion: session.version,
   });
 }
@@ -95,6 +95,28 @@ describe("revoking a session", () => {
       status: "failed",
       detail: "Stafflane is disconnected and did not respond.",
     });
+  });
+
+  it("is never filed under an incident of another application", async () => {
+    const demo = setup();
+    const input = {
+      applicationId: "app_greenfarm",
+      sessionId: "ses_gf_9d21c4",
+      extent: "session" as const,
+      reason: REASON,
+      expectedVersion: 1,
+    };
+    const before = await demo.service.incidents.get("INC-1047");
+    await expect(demo.service.sessions.revoke({ ...input, incidentId: "INC-1047" })).rejects.toMatchObject({
+      code: "validation",
+    });
+    await expect(block(demo, { incidentId: "INC-1047" })).rejects.toMatchObject({ code: "validation" });
+    demo.demo.actAs("mem_admin");
+    await expect(demo.service.sessions.revoke({ ...input, incidentId: "INC-1047" })).rejects.toMatchObject({
+      code: "not_found",
+    });
+    demo.demo.actAs("mem_owner");
+    expect(await demo.service.incidents.get("INC-1047")).toEqual(before);
   });
 
   it("refuses stale, repeated and mismatched requests", async () => {

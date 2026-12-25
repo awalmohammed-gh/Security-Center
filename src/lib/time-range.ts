@@ -21,6 +21,11 @@ export function resolveTimeRange(range: TimeRange, now = Date.now()): DateWindow
   return { from: new Date(now - ms).toISOString(), to: new Date(now).toISOString() };
 }
 
+/** The shortest preset, a week or more, that still shows something that happened then. */
+export function rangeSince(iso: string, now = Date.now()): TimeRange {
+  return { preset: now - Date.parse(iso) < 6 * DAY ? "7d" : "30d" };
+}
+
 const BUCKET_STEPS = [
   5 * MINUTE,
   15 * MINUTE,

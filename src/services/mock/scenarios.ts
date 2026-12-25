@@ -393,9 +393,9 @@ export function createDemoControls(ctx: MockContext, engine: ResponseEngine): De
       ctx.emit(ALL_TOPICS);
       return result;
     },
-    receiveEvents() {
-      const count = 1 + Math.floor(ctx.db.random.next() * 5);
-      addBackground(ctx.db, count, 1);
+    receiveEvents(withinMinutes = 1) {
+      const count = 1 + Math.floor(ctx.db.random.next() * (withinMinutes ? 5 : 2));
+      addBackground(ctx.db, count, withinMinutes);
       ctx.db.commitEvents();
       ctx.emit(["events", "applications"]);
       return count;

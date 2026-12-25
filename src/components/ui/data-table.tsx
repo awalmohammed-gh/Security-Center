@@ -1,6 +1,8 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import type { Sort } from "@/hooks/use-table";
 import { cn } from "@/lib/cn";
@@ -13,6 +15,8 @@ export interface Column<Row> {
   id: string;
   header: string;
   cell: (row: Row) => ReactNode;
+  /** A second line under the value. In the primary column it is not part of the name of the row. */
+  detail?: (row: Row) => ReactNode;
   /** The order of the first click: names from A to Z, times and counts from the top. */
   sortable?: Sort["direction"];
   align?: "end";
@@ -33,6 +37,8 @@ interface DataTableProps<Row> {
   sort?: Sort;
   onSortChange?: (sort: Sort) => void;
   onOpen?: (row: Row) => void;
+  /** For rows with a page of their own. The name becomes a link, and `onOpen` is not used. */
+  hrefFor?: (row: Row) => Route;
   /** Key of the row whose details are open. */
   openKey?: string;
   /** Shown instead of the table when there are no rows. */
@@ -40,6 +46,8 @@ interface DataTableProps<Row> {
   skeletonRows?: number;
   footer?: ReactNode;
 }
+
+const ROW_NAME = "rounded-sm text-left font-medium text-ink hover:text-accent";
 
 /**
  * A table on wide containers and a list of records on narrow ones. Both are the
@@ -54,11 +62,13 @@ export function DataTable<Row>({
   sort,
   onSortChange,
   onOpen,
+  hrefFor,
   openKey,
   empty,
   skeletonRows = 8,
   footer,
 }: DataTableProps<Row>) {
+  const opens = onOpen !== undefined || hrefFor !== undefined;
   const tableRef = useRowFocus(openKey);
   if (rows?.length === 0) return empty;
   const primary = columns.find((column) => column.primary) ?? columns[0];
@@ -69,7 +79,9 @@ export function DataTable<Row>({
   const openFromRow = (event: MouseEvent<HTMLElement>, row: Row) => {
     const onControl = (event.target as HTMLElement).closest("a, button, input, label");
     const selecting = window.getSelection()?.toString();
-    if (!onControl && !selecting) onOpen?.(row);
+    if (onControl || selecting) return;
+    if (hrefFor) event.currentTarget.querySelector<HTMLElement>("a[data-row]")?.click();
+    else onOpen?.(row);
   };
 
   const table = (
@@ -90,27 +102,34 @@ export function DataTable<Row>({
                 <tr
                   key={key}
                   role="row"
-                  onClick={onOpen && ((event) => openFromRow(event, row))}
+                  onClick={opens ? ((event) => openFromRow(event, row)) : undefined}
                   className={cn(
                     "flex flex-col gap-1 border-t border-line px-4 py-3 first:border-t-0 @3xl:table-row @3xl:first:border-t",
-                    onOpen && "cursor-pointer hover:bg-hover",
+                    opens && "cursor-pointer hover:bg-hover",
                     isOpen && "bg-accent-soft hover:bg-accent-soft",
                   )}
                 >
                   {columns.map((column) => (
                     <BodyCell key={column.id} column={column} heading={column === primary}>
-                      {onOpen && column === primary ? (
+                      {hrefFor && column === primary ? (
+                        <Link href={hrefFor(row)} data-row={key} className={ROW_NAME}>
+                          {column.cell(row)}
+                        </Link>
+                      ) : onOpen && column === primary ? (
                         <button
                           type="button"
                           data-row={key}
                           aria-current={isOpen || undefined}
                           onClick={() => onOpen(row)}
-                          className="rounded-sm text-left font-medium text-ink hover:text-accent"
+                          className={ROW_NAME}
                         >
                           {column.cell(row)}
                         </button>
                       ) : (
                         column.cell(row)
+                      )}
+                      {column.detail && (
+                        <div className="text-caption text-secondary">{column.detail(row)}</div>
                       )}
                     </BodyCell>
                   ))}

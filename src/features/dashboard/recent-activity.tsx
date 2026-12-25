@@ -13,12 +13,12 @@ import { Panel } from "@/components/ui/panel";
 import { QueryView } from "@/components/ui/states";
 import { SegmentedControl } from "@/components/ui/tabs";
 import { Mono, RelativeTime } from "@/components/ui/text";
+import { groupRepeats, type EventGroup } from "@/domain/group-events";
 import { categoryLabel, outcomeLabel } from "@/domain/labels";
 import type { ApplicationScope } from "@/domain/types";
 import { queries } from "@/hooks/queries";
 import type { TimeRange } from "@/lib/time-range";
 import { usePreview } from "@/state/preview";
-import { groupRepeats, type EventGroup } from "./group-events";
 
 const SHOWN = 8;
 /** More than are shown, because repeats share a line. */

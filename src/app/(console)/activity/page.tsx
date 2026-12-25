@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { PlannedPage } from "@/features/planned/planned-page";
+import { Suspense } from "react";
+import { ActivityView } from "@/features/activity/activity-view";
 
 export const metadata: Metadata = { title: "Live Activity" };
 
 export default function Page() {
-  return <PlannedPage path="/activity" />;
+  return (
+    // The filters come from the address, which is only known in the browser.
+    <Suspense>
+      <ActivityView />
+    </Suspense>
+  );
 }

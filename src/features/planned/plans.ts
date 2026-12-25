@@ -6,24 +6,6 @@ interface Plan {
 
 /** Pages that are not built yet. Each entry goes away when its page arrives. */
 export const PLANS: Record<string, Plan> = {
-  "/activity": {
-    phase: 4,
-    description: "Every security event that your applications report, as it arrives.",
-    offers: [
-      "A table of events that can be paused",
-      "Filters for application, category, severity, outcome, address and account",
-      "Details of each event, with request information made safe to display",
-    ],
-  },
-  "/incidents": {
-    phase: 4,
-    description: "Cases that somebody handles. One incident can hold many events.",
-    offers: [
-      "Lists by status, from open to resolved or false positive",
-      "A page per incident with evidence, timeline, notes and affected accounts",
-      "Response options, limited to what the application supports",
-    ],
-  },
   "/detection": {
     phase: 6,
     description: "What is being looked for in each application, and what is not.",
@@ -31,11 +13,6 @@ export const PLANS: Record<string, Plan> = {
       "Coverage by category: available, enabled, disabled, not configured or unsupported",
       "The conditions of every rule, and the events it matched",
     ],
-  },
-  "/investigations": {
-    phase: 4,
-    description: "Closed incidents, with what was found and done.",
-    offers: ["Search in past investigations", "Findings, responses and notes of each case"],
   },
   "/applications": {
     phase: 7,

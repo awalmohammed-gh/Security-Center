@@ -89,6 +89,13 @@ export const INCIDENT_SEED: IncidentSpec[] = [
         actor: "Priya Raman",
       },
     ],
+    notes: [
+      {
+        authorId: "mem_analyst",
+        after: 180,
+        content: "The manager still uses a bookmark from before the export moved. The team will send everyone the new address.",
+      },
+    ],
   },
   {
     id: "INC-1036",
@@ -156,7 +163,13 @@ export const INCIDENT_SEED: IncidentSpec[] = [
     ],
     followUp: [
       { after: 70, kind: "investigator", title: "Investigation opened", actor: "Priya Raman" },
-      { after: 420, kind: "investigator", title: "Incident resolved", actor: "Priya Raman" },
+      {
+        after: 420,
+        kind: "investigator",
+        title: "Incident resolved",
+        detail: "An export tool saved product pages under image names. No file was stored.",
+        actor: "Priya Raman",
+      },
     ],
   },
   {
@@ -358,7 +371,7 @@ export const INCIDENT_SEED: IncidentSpec[] = [
       },
     ],
     followUp: [
-      { after: 1, kind: "investigator", title: "Administrator notified", actor: "Rexal (demo)" },
+      { after: 1, kind: "system", title: "Administrator notified", actor: "Rexal (demo)" },
       { after: 11, kind: "investigator", title: "Investigation opened", actor: "Amira Haddad" },
     ],
   },

@@ -51,7 +51,7 @@ Things to try:
 | `src/app/(console)/dashboard/page.tsx` | The address and the title. Nothing else. |
 | `src/features/dashboard/dashboard-view.tsx` | Puts the parts together. |
 | `src/features/dashboard/*.tsx` | One file per part of the page. |
-| `src/features/dashboard/group-events.ts` | Joins repeated events. |
+| `src/domain/group-events.ts` | Joins repeated events. |
 | `src/services/mock/analytics.ts` | Counts the figures and builds the exports. |
 | `src/lib/csv.ts`, `src/lib/download.ts` | Make a safe file and save it. |
 

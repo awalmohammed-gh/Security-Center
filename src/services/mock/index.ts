@@ -9,7 +9,7 @@ import {
   createReferenceApis,
 } from "./records";
 import { ResponseEngine } from "./response-engine";
-import { createActionsApi, createNetworkApi, createSessionsApi } from "./responses";
+import { createAccountsApi, createActionsApi, createNetworkApi, createSessionsApi } from "./responses";
 import { createDemoControls } from "./scenarios";
 import { createPlatformApi } from "./search";
 
@@ -34,6 +34,7 @@ export function createMockServices(options?: MockOptions): MockServices {
       analytics: createAnalyticsApi(ctx),
       incidents: createIncidentsApi(ctx),
       sessions: createSessionsApi(ctx, engine),
+      accounts: createAccountsApi(ctx, engine),
       network: createNetworkApi(ctx, engine),
       actions: createActionsApi(ctx, engine),
       ...createReferenceApis(ctx),

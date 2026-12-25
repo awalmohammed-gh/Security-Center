@@ -155,6 +155,7 @@ export const actionStatusHelp: Record<ActionStatus, string> = {
 
 export const timelineKindLabel: Record<TimelineKind, string> = {
   detection: "Detection",
+  system: "Console",
   investigator: "Investigator",
   requested: "Requested",
   confirmed: "Confirmed result",
@@ -170,8 +171,8 @@ export const roleLabel: Record<Role, string> = {
 
 export const permissionLabel: Record<Permission, string> = {
   "record.view": "See security records",
-  "incident.triage": "Take incidents and write notes",
-  "incident.manage": "Assign and close incidents",
+  "incident.triage": "Investigate and close incidents, write notes",
+  "incident.manage": "Assign incidents to others",
   "response.request": "Ask for response actions",
   "response.execute": "Carry out response actions",
   "response.approve": "Decide on requests of others",

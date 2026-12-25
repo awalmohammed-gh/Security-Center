@@ -31,8 +31,8 @@ into threats and responding to them. It is built in two stages.
 | 1 | Project foundation and design system | Done, see [phase-1-foundation.md](phase-1-foundation.md) |
 | 2 | Sign-in and application shell | Done, see [phase-2-sign-in-and-shell.md](phase-2-sign-in-and-shell.md) |
 | 3 | Main dashboard | Done, see [phase-3-dashboard.md](phase-3-dashboard.md) |
-| 4 | Live activity and incident investigation | Next |
-| 5 | Session and network protection | Planned |
+| 4 | Live activity and incident investigation | Done, see [phase-4-activity-and-incidents.md](phase-4-activity-and-incidents.md) |
+| 5 | Session and network protection | Next |
 | 6 | Detection rules and automation | Planned |
 | 7 | Applications and integrations | Planned |
 | 8 | Analytics, reports and audit logs | Planned |

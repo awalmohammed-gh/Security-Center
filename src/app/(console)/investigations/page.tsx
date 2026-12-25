@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { PlannedPage } from "@/features/planned/planned-page";
+import { Suspense } from "react";
+import { InvestigationsView } from "@/features/investigations/investigations-view";
 
 export const metadata: Metadata = { title: "Investigation History" };
 
 export default function Page() {
-  return <PlannedPage path="/investigations" />;
+  return (
+    // The filters come from the address, which is only known in the browser.
+    <Suspense>
+      <InvestigationsView />
+    </Suspense>
+  );
 }

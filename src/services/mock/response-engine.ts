@@ -46,7 +46,7 @@ const TIMELINE_STEP: Partial<Record<ActionStatus, [suffix: string, kind: Timelin
 
 export type NewAction = Pick<
   ResponseAction,
-  "kind" | "applicationId" | "target" | "targetIds" | "reason" | "incidentId"
+  "kind" | "applicationId" | "target" | "targetIds" | "reason" | "incidentId" | "durationMinutes"
 > & { needsApproval: boolean; automatedBy?: { ruleId: string; name: string } };
 
 /**
@@ -115,8 +115,8 @@ export class ResponseEngine {
     }
   }
 
-  /** Marks time-limited restrictions as expired once their time is up. */
-  expireRestrictions() {
+  /** Marks time-limited restrictions and suspensions as expired once their time is up. */
+  expireTimeLimits() {
     const { db } = this.ctx;
     const now = db.nowIso();
     const ended = db.restrictions.filter((r) => r.status === "enforced" && r.expiresAt && r.expiresAt <= now);
@@ -125,7 +125,13 @@ export class ResponseEngine {
       const action = db.actions.find((a) => a.id === restriction.actionId);
       if (action) this.transition(action, "expired", restriction.provider, "The time limit was reached.");
     }
-    if (ended.length) this.ctx.emit(["network", "actions", "audit"]);
+    const suspensions = db.actions.filter(
+      (a) => a.kind === "suspend_account" && a.status === "enforced" && a.expiresAt && a.expiresAt <= now,
+    );
+    for (const action of suspensions) {
+      this.transition(action, "expired", this.enforcer(action), "The time limit was reached.");
+    }
+    if (ended.length || suspensions.length) this.ctx.emit(["network", "actions", "audit"]);
   }
 
   /* ── Life cycle ───────────────────────────────────────────────────────── */
@@ -191,6 +197,7 @@ export class ResponseEngine {
         }
         break;
       case "suspend_account":
+        if (action.durationMinutes) action.expiresAt = db.ago(-action.durationMinutes);
         db.addEvent({
           ...event,
           type: "admin.account_suspended",
@@ -293,7 +300,7 @@ export class ResponseEngine {
       return this.sessions(action).length > 0;
     }
     if (action.kind === "remove_restriction") {
-      this.expireRestrictions();
+      this.expireTimeLimits();
       return this.restriction(action)?.status === "enforced";
     }
     return true;

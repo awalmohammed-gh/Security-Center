@@ -155,6 +155,8 @@ export interface SecurityEvent {
   id: string;
   applicationId: string;
   occurredAt: ISODate;
+  /** When it arrived here. Missing when that was not recorded. */
+  receivedAt?: ISODate;
   /** Stable machine-readable type. Rules match on this, never on the title. */
   type: EventType;
   category: EventCategory;
@@ -171,6 +173,8 @@ export interface SecurityEvent {
   request?: { method: string; endpoint: string; status: number };
   /** Sanitised key/value metadata. Render as text only. */
   metadata: Record<string, string>;
+  /** What investigators wrote about this event. */
+  notes?: Note[];
 }
 
 /* ── Incidents ──────────────────────────────────────────────────────────── */
@@ -187,7 +191,7 @@ export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
 export const OPEN_INCIDENT_STATUSES: IncidentStatus[] = ["open", "investigating"];
 
 /** Keeps detection, human activity and confirmed results distinguishable. */
-export type TimelineKind = "detection" | "investigator" | "requested" | "confirmed" | "failed";
+export type TimelineKind = "detection" | "system" | "investigator" | "requested" | "confirmed" | "failed";
 
 export interface TimelineEntry {
   id: string;
@@ -198,7 +202,7 @@ export interface TimelineEntry {
   actor: string;
 }
 
-export interface IncidentNote {
+export interface Note {
   id: string;
   authorId: string;
   authorName: string;
@@ -223,15 +227,20 @@ export interface Incident {
   assigneeId?: string;
   detectionSource: string;
   ruleId?: string;
-  confidence: "high" | "moderate" | "low";
+  /** Missing when a person opened the incident: no rule judged it. */
+  confidence?: "high" | "moderate" | "low";
   description: string;
   rationale: string;
   affected: AffectedResource[];
   /** Responses that make sense for this kind of incident. */
   suggestedActions: IncidentResponse[];
   escalated?: boolean;
+  /** Set while the incident is resolved or marked as a false positive. */
+  closedAt?: ISODate;
+  /** What was found, in the words of the person who closed it. */
+  resolution?: string;
   timeline: TimelineEntry[];
-  notes: IncidentNote[];
+  notes: Note[];
   /**
    * Incremented when a shared field such as status or assignment changes, to
    * detect stale writes. Notes and response results never conflict with those.
@@ -343,6 +352,9 @@ export interface ResponseAction {
   incidentId?: string;
   /** Set when a rule proposed the action rather than a person. */
   automatedByRuleId?: string;
+  /** How long it should last. It starts when the target confirms. */
+  durationMinutes?: number;
+  expiresAt?: ISODate;
   history: ActionTransition[];
   /** True while no real system carries out the action. */
   simulated: boolean;

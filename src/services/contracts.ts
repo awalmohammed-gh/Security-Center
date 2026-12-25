@@ -68,6 +68,27 @@ export interface EventQuery extends PageRequest<EventSortKey> {
   subject?: string;
   ruleId?: string;
   incidentId?: string;
+  /** Arrival, not occurrence: events can arrive late. For a display that stands still. */
+  receivedUntil?: ISODate;
+  receivedAfter?: ISODate;
+}
+
+/** The filters of an event list, without its pages. */
+export type EventFilter = Omit<EventQuery, keyof PageRequest<EventSortKey>>;
+
+export interface EventSummary {
+  total: number;
+  bySeverity: Record<EventSeverity, number>;
+  /** Requests that were denied, rejected, limited, challenged or blocked. */
+  refused: number;
+  /** Different source addresses. */
+  sources: number;
+}
+
+/** What two events have in common. It never proves that the same person caused both. */
+export type SharedTrait = "source_ip" | "account" | "session";
+export interface RelatedEvent extends SecurityEvent {
+  shared: SharedTrait[];
 }
 
 export interface IncidentQuery {
@@ -111,6 +132,14 @@ export interface RevokeSessionsInput {
   incidentId?: string;
   /** Version the administrator was looking at. A mismatch is a conflict. */
   expectedVersion: number;
+}
+
+export interface SuspendAccountInput {
+  applicationId: string;
+  accountId: string;
+  reason: string;
+  durationMinutes: number;
+  incidentId?: string;
 }
 
 export interface CreateRestrictionInput {
@@ -199,6 +228,10 @@ export interface SecurityCenterService {
   events: {
     list(query: EventQuery): Promise<Page<SecurityEvent>>;
     get(id: string): Promise<SecurityEvent>;
+    summary(filter: EventFilter): Promise<EventSummary>;
+    /** Events of the same application that share an address, account or session, a week around it. */
+    related(input: { of: "event" | "incident"; id: string; limit: number }): Promise<{ items: RelatedEvent[]; total: number }>;
+    addNote(input: { id: string; content: string }): Promise<SecurityEvent>;
   };
   analytics: {
     overview(scope: ApplicationScope, window: DateWindow): Promise<OverviewMetrics>;
@@ -217,11 +250,19 @@ export interface SecurityCenterService {
     }): Promise<Incident>;
     assign(input: { id: string; memberId: string | null; expectedVersion: number }): Promise<Incident>;
     addNote(input: { id: string; content: string }): Promise<Incident>;
+    /** Opens an incident for an event that no rule turned into one, and gives it to the caller. */
+    createFromEvent(input: { eventId: string; title: string; severity: Severity; reason: string }): Promise<Incident>;
+    /** Marks the incident as urgent and notifies everyone who may see it. */
+    escalate(input: { id: string; reason: string; expectedVersion: number }): Promise<Incident>;
   };
   sessions: {
     list(scope: ApplicationScope): Promise<AppSession[]>;
     get(id: string): Promise<AppSession>;
     revoke(input: RevokeSessionsInput): Promise<ResponseAction>;
+  };
+  accounts: {
+    /** Suspends an account of a connected application for a limited time. */
+    suspend(input: SuspendAccountInput): Promise<ResponseAction>;
   };
   network: {
     sources(scope: ApplicationScope): Promise<NetworkSource[]>;
@@ -264,8 +305,8 @@ export interface DemoControls {
   };
   readonly scenarios: { id: ScenarioId; name: string; description: string }[];
   runScenario(id: ScenarioId): { applicationId: string; incidentId?: string; summary: string };
-  /** Adds the few events that could have arrived since the last look. Returns how many. */
-  receiveEvents(): number;
+  /** Adds the few events that could have arrived in the last minutes, or just now with 0. Returns how many. */
+  receiveEvents(withinMinutes?: number): number;
   /** Restores the seeded records, relative to the current time. */
   reset(): void;
   /** Changes which team member is signed in, without signing in again. */

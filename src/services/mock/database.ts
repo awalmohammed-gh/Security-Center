@@ -188,6 +188,8 @@ export class DemoDatabase {
   addEvent(event: Omit<SecurityEvent, "id" | "category" | "title">): SecurityEvent {
     const { category, title } = eventTypeInfo(event.type);
     const record: SecurityEvent = { ...event, id: this.nextId("evt"), category, title };
+    // Seeded events were there before anybody looked, so only later ones "arrive".
+    if (this.seededEventIds.size > 0) record.receivedAt = this.nowIso();
     this.events.push(record);
     return record;
   }
@@ -261,7 +263,7 @@ export class DemoDatabase {
         type: "integration.delivery_failed",
         applicationId: "app_dwadie",
         occurredAt: this.ago(26 + i * 171),
-        summary: "A delivery was refused because `occurredAt` was missing.",
+        summary: "A delivery was refused because its time was missing.",
         severity: "medium",
         outcome: "failed",
         metadata: { Integration: "Dwadie signed webhook", Check: "Event format" },
@@ -437,6 +439,7 @@ export class DemoDatabase {
         targetIds: [suspended.id],
         reason: "Prevent further payout changes while the vendor is contacted.",
         incidentId: "INC-1047",
+        durationMinutes: DAY_MINUTES,
       },
       "mem_analyst",
       [["awaiting_approval", 52, "Priya Raman"]],

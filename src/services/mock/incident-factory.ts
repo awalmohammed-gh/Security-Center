@@ -8,6 +8,7 @@ import type {
   Severity,
   TimelineEntry,
 } from "@/domain/types";
+import { isClosed } from "@/domain/incidents";
 import type { DemoDatabase } from "./database";
 
 /** Everything needed to create one incident together with the events behind it. */
@@ -85,7 +86,7 @@ export function createIncident(db: DemoDatabase, spec: IncidentSpec): Incident {
       actor: "Detection engine (demo)",
       after: 0,
     },
-    { kind: "detection" as const, title: "Incident created", actor: "Rexal (demo)", after: 0.2 },
+    { kind: "system" as const, title: "Incident created", actor: "Rexal (demo)", after: 0.2 },
     ...(spec.followUp ?? []),
   ].map(({ after, ...entry }) => ({ ...entry, id: db.nextId("tl"), at: at(after) }));
 
@@ -96,6 +97,9 @@ export function createIncident(db: DemoDatabase, spec: IncidentSpec): Incident {
   for (const endpoint of spec.endpoints ?? []) {
     affected.push({ kind: "endpoint", label: "API endpoint", reference: endpoint });
   }
+
+  // The seeds end with the step that closed the incident.
+  const closing = spec.status && isClosed(spec.status) ? timeline.at(-1) : undefined;
 
   const notes = (spec.notes ?? []).map((n) => ({
     id: db.nextId("note"),
@@ -121,6 +125,8 @@ export function createIncident(db: DemoDatabase, spec: IncidentSpec): Incident {
     rationale: spec.rationale,
     affected,
     suggestedActions: spec.suggestedActions,
+    closedAt: closing?.at,
+    resolution: closing?.detail,
     timeline,
     notes,
     version: 1,

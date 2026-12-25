@@ -1,4 +1,4 @@
-import { Radar, UserRound } from "lucide-react";
+import { MonitorCog, Radar, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { Timestamp } from "@/components/ui/text";
 import { timelineKindLabel } from "@/domain/labels";
@@ -7,6 +7,7 @@ import { StatusGlyph } from "./status";
 
 const SYMBOLS: Record<TimelineKind, ReactNode> = {
   detection: <Radar className="size-3.5 text-analytic" aria-hidden />,
+  system: <MonitorCog className="size-3.5 text-secondary" aria-hidden />,
   investigator: <UserRound className="size-3.5 text-secondary" aria-hidden />,
   requested: <StatusGlyph shape="open" className="text-accent" />,
   confirmed: <StatusGlyph shape="done" className="text-ok" />,

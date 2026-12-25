@@ -1,7 +1,7 @@
 import { actionAvailability, needsApproval, restrictionCapability } from "@/domain/responses";
 import { sessionStatusLabel } from "@/domain/labels";
 import type { AppSession } from "@/domain/types";
-import { reasonSchema, restrictionSchema } from "@/validation";
+import { reasonSchema, restrictionSchema, suspensionSchema } from "@/validation";
 import type { SecurityCenterService, Topic } from "../contracts";
 import { ServiceError } from "../errors";
 import type { MockContext } from "./context";
@@ -13,6 +13,14 @@ function requireReason(reason: string): string {
   const checked = reasonSchema.safeParse(reason);
   if (!checked.success) throw new ServiceError("validation", checked.error.issues[0].message);
   return checked.data;
+}
+
+/** A response may only be filed under an incident of the application it acts on. */
+function checkIncident(ctx: MockContext, incidentId: string | undefined, applicationId: string) {
+  if (incidentId === undefined) return;
+  if (ctx.find(ctx.db.incidents, incidentId, "incident").applicationId !== applicationId) {
+    throw new ServiceError("validation", "This incident belongs to a different application.");
+  }
 }
 
 export function createSessionsApi(
@@ -54,6 +62,7 @@ export function createSessionsApi(
           throw new ServiceError("conflict", "This session changed while you were viewing it.");
         }
         const reason = requireReason(input.reason);
+        checkIncident(ctx, input.incidentId, app.id);
         const targets: AppSession[] =
           input.extent === "session"
             ? [session]
@@ -78,6 +87,45 @@ export function createSessionsApi(
   };
 }
 
+export function createAccountsApi(
+  ctx: MockContext,
+  engine: ResponseEngine,
+): SecurityCenterService["accounts"] {
+  return {
+    suspend: (input) =>
+      ctx.write(TOPICS, () => {
+        const checked = suspensionSchema.safeParse(input);
+        if (!checked.success) throw new ServiceError("validation", checked.error.issues[0].message);
+        const { applicationId, accountId, reason, durationMinutes, incidentId } = checked.data;
+        ctx.inScope(applicationId);
+        const app = ctx.db.application(applicationId)!;
+        const actor = ctx.authorize("response.request", app.id, "Account suspension", accountId);
+        if (actionAvailability(app, "suspend_account") === "unsupported") {
+          throw new ServiceError("unsupported", `${app.name} does not support suspending accounts.`);
+        }
+        checkIncident(ctx, incidentId, app.id);
+        const account = ctx.db.findAccount(app.id, accountId);
+        if (!account) throw new ServiceError("not_found", "This account could not be found.");
+        engine.expireTimeLimits();
+        const active = ["awaiting_approval", "requested", "processing", "enforced"];
+        const repeated = ctx.db.actions.some(
+          (a) => a.kind === "suspend_account" && a.targetIds.includes(account.id) && active.includes(a.status),
+        );
+        if (repeated) throw new ServiceError("conflict", "This account is already suspended, or about to be.");
+        return engine.submit({
+          kind: "suspend_account",
+          applicationId: app.id,
+          target: account.label,
+          targetIds: [account.id],
+          reason,
+          durationMinutes,
+          incidentId,
+          needsApproval: needsApproval(actor, { kind: "suspend_account", applicationId: app.id }),
+        });
+      }),
+  };
+}
+
 export function createNetworkApi(
   ctx: MockContext,
   engine: ResponseEngine,
@@ -93,7 +141,7 @@ export function createNetworkApi(
 
     restrictions: (scope) =>
       ctx.read(() => {
-        engine.expireRestrictions();
+        engine.expireTimeLimits();
         const visible = ctx.inScope(scope);
         return ctx.db.restrictions
           .filter((r) => visible(r.applicationId))
@@ -111,7 +159,8 @@ export function createNetworkApi(
         if (app.capabilities[restrictionCapability(type)] === "unsupported") {
           throw new ServiceError("unsupported", `${app.name} does not support this kind of restriction.`);
         }
-        engine.expireRestrictions();
+        checkIncident(ctx, incidentId, app.id);
+        engine.expireTimeLimits();
         const existing = ctx.db.restrictions.filter((r) => r.applicationId === app.id && r.ip === ip);
         if (existing.some((r) => r.type === "allow" && r.status === "enforced")) {
           throw new ServiceError(
@@ -145,6 +194,7 @@ export function createNetworkApi(
           target: ip,
           targetIds: [restrictionId],
           reason,
+          durationMinutes,
           incidentId,
           needsApproval: approval,
         });
@@ -157,7 +207,7 @@ export function createNetworkApi(
         const restriction = ctx.find(ctx.db.restrictions, id, "restriction");
         const { applicationId, ip } = restriction;
         const actor = ctx.authorize("response.request", applicationId, "Restriction removal", ip);
-        engine.expireRestrictions();
+        engine.expireTimeLimits();
         if (restriction.status !== "enforced") {
           throw new ServiceError("conflict", "This restriction is no longer in force.");
         }
@@ -188,7 +238,7 @@ export function createActionsApi(
   return {
     list: (scope) =>
       ctx.read(() => {
-        engine.expireRestrictions();
+        engine.expireTimeLimits();
         const visible = ctx.inScope(scope);
         return ctx.db.actions
           .filter((a) => visible(a.applicationId))
