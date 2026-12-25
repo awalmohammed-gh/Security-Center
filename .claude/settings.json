@@ -1,0 +1,20 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "ask": [
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npm add *)",
+      "Bash(npm update *)",
+      "Bash(npm exec *)",
+      "Bash(npx *)",
+      "Bash(yarn add *)",
+      "Bash(pnpm add *)",
+      "Bash(bun add *)"
+    ]
+  }
+}

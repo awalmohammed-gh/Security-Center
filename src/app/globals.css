@@ -1,0 +1,233 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens.
+ *
+ * Components only use the names in `@theme` below. Tailwind's own palette is
+ * switched off, so a colour that is not part of the system cannot slip in.
+ *
+ *   blue    primary actions and selection
+ *   green   confirmed: healthy, enforced, completed
+ *   amber   needs attention
+ *   red     critical severity and destructive actions only
+ *   violet  neutral analytics
+ *
+ * The four series colours differ in lightness as well as hue, so any two of
+ * them can touch in a chart and still be told apart with colour blindness.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0b111b;
+  --surface: #121a27;
+  --sunken: #0e1521;
+  --field: #0e1521;
+  --raised: #1a2536;
+  --hover: #a3b4ca14;
+  --line: #223047;
+  --line-strong: #5a7099;
+  --ink: #e8eef6;
+  --secondary: #a3b4ca;
+  --muted: #8a9cb5;
+  --accent: #6cacf5;
+  --accent-fill: #2467c9;
+  --accent-fill-hover: #2f70d2;
+  --danger-fill: #c62f35;
+  --danger-fill-hover: #d23a40;
+  --ok: #4cc38a;
+  --warn: #e8b03e;
+  --high: #f0904f;
+  --crit: #f5777a;
+  --analytic: #a99bf2;
+  --tint: 13%;
+  --series-1: #1378c4;
+  --series-2: #a686f3;
+  --series-3: #bb4b87;
+  --series-4: #25b499;
+  --overlay: #05080dcc;
+  --shadow: 0 12px 32px #04070c99, 0 2px 6px #04070c80;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f5f7fa;
+  --surface: #ffffff;
+  --sunken: #eef2f7;
+  --field: #ffffff;
+  --raised: #ffffff;
+  --hover: #1c2d480d;
+  --line: #d9e0ea;
+  --line-strong: #7889a2;
+  --ink: #16202e;
+  --secondary: #46566c;
+  --muted: #5a697f;
+  --accent: #1c5fc0;
+  --accent-fill: #2467c9;
+  --accent-fill-hover: #1b56ad;
+  --danger-fill: #c62f35;
+  --danger-fill-hover: #a9252b;
+  --ok: #0f7347;
+  --warn: #855800;
+  --high: #a8460b;
+  --crit: #bd2429;
+  --analytic: #5b3fd0;
+  --tint: 8%;
+  --series-1: #1b62bd;
+  --series-2: #a57be0;
+  --series-3: #8a2a72;
+  --series-4: #149c84;
+  --overlay: #16202e66;
+  --shadow: 0 12px 32px #16202e24, 0 2px 6px #16202e1a;
+}
+
+/* Row height and padding for tables and lists. */
+:root {
+  --row-height: 2.75rem;
+  --cell-y: 0.625rem;
+}
+[data-density="compact"] {
+  --row-height: 2.125rem;
+  --cell-y: 0.3125rem;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-field: var(--field);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-accent-soft: color-mix(in srgb, var(--accent) var(--tint), var(--surface));
+  --color-danger-fill: var(--danger-fill);
+  --color-danger-fill-hover: var(--danger-fill-hover);
+  --color-on-fill: #ffffff;
+  --color-ok: var(--ok);
+  --color-ok-soft: color-mix(in srgb, var(--ok) var(--tint), var(--surface));
+  --color-warn: var(--warn);
+  --color-warn-soft: color-mix(in srgb, var(--warn) var(--tint), var(--surface));
+  --color-high: var(--high);
+  --color-high-soft: color-mix(in srgb, var(--high) var(--tint), var(--surface));
+  --color-crit: var(--crit);
+  --color-crit-soft: color-mix(in srgb, var(--crit) var(--tint), var(--surface));
+  --color-analytic: var(--analytic);
+  --color-analytic-soft: color-mix(in srgb, var(--analytic) var(--tint), var(--surface));
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-overlay: var(--overlay);
+  --shadow-pop: var(--shadow);
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@theme {
+  /* Seven text styles. The name says what the text is, not how big it is. */
+  --text-page: 1.25rem;
+  --text-page--line-height: 1.75rem;
+  --text-page--font-weight: 600;
+  --text-page--letter-spacing: -0.01em;
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --text-section--font-weight: 600;
+  --text-panel: 0.875rem;
+  --text-panel--line-height: 1.25rem;
+  --text-panel--font-weight: 600;
+  --text-metric: 1.625rem;
+  --text-metric--line-height: 2rem;
+  --text-metric--font-weight: 500;
+  --text-metric--letter-spacing: -0.02em;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-data: 0.8125rem;
+  --text-data--line-height: 1.25rem;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1rem;
+  --text-label--font-weight: 500;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.125rem;
+
+  --animate-fade-in: fade-in 120ms ease-out;
+  --animate-pop-in: pop-in 120ms ease-out;
+  --animate-slide-in: slide-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  --animate-rise-in: rise-in 160ms ease-out;
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes pulse-soft {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  button:not(:disabled, [aria-disabled="true"]),
+  [role="button"],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
