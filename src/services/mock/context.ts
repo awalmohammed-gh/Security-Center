@@ -1,6 +1,6 @@
 import { can, hasApplicationAccess, type Permission } from "@/domain/permissions";
 import type { ApplicationScope, AuditRecord, TeamMember } from "@/domain/types";
-import type { DateWindow, DemoFault, Page, PageRequest, Topic } from "../contracts";
+import type { DateWindow, DemoFault, Page, PageRequest, SignedOutReason, Topic } from "../contracts";
 import { ServiceError } from "../errors";
 import { DemoDatabase, type DemoSnapshot } from "./database";
 
@@ -10,6 +10,19 @@ export interface SnapshotStorage {
   clear(): void;
 }
 
+/** What the demo remembers about the sign-in. Never a password, a code or a token. */
+export type SignInState =
+  | { status: "signed_out"; reason?: SignedOutReason }
+  | { status: "mfa_required"; memberId: string; expiresAt: number }
+  | { status: "signed_in"; memberId: string; signedInAt: number; expiresAt: number };
+
+export interface SignInStorage {
+  load(): SignInState | undefined;
+  save(state: SignInState): void;
+}
+
+export const SIGN_IN_LASTS_MS = 8 * 60 * 60 * 1000;
+
 export interface MockOptions {
   now?: () => number;
   /** Shortest and longest simulated response time, in milliseconds. */
@@ -17,6 +30,9 @@ export interface MockOptions {
   /** Delay before an action is processing, then before its result is known. */
   actionDelays?: [processing: number, result: number];
   storage?: SnapshotStorage;
+  signInStorage?: SignInStorage;
+  /** Starts with this member signed in. For tests. */
+  signedInAs?: string;
 }
 
 /**
@@ -25,16 +41,18 @@ export interface MockOptions {
  */
 export class MockContext {
   db: DemoDatabase;
-  actorId = "mem_owner";
   fault: DemoFault = "none";
   failNext = false;
 
   private listeners = new Set<(topics: Topic[]) => void>();
+  private signIn: SignInState = { status: "signed_out" };
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private saveTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private readonly options: MockOptions = {}) {
     this.db = new DemoDatabase({ now: options.now, snapshot: options.storage?.load() });
+    this.signIn = options.signInStorage?.load() ?? this.signIn;
+    if (options.signedInAs) this.actAs(options.signedInAs);
   }
 
   /* ── Requests ─────────────────────────────────────────────────────────── */
@@ -54,10 +72,19 @@ export class MockContext {
   }
 
   private async simulateRequest() {
+    await this.delay();
+    this.failIfAsked();
+  }
+
+  async delay() {
     const [min, max] = this.options.latency ?? [160, 420];
     if (max > 0) {
       await new Promise((resolve) => setTimeout(resolve, min + Math.random() * (max - min)));
     }
+  }
+
+  /** Throws the failure chosen in the demonstration controls. */
+  failIfAsked() {
     if (this.fault === "unavailable") {
       throw new ServiceError("unavailable", "The security data service did not respond.");
     }
@@ -71,8 +98,40 @@ export class MockContext {
 
   /* ── Identity and access ──────────────────────────────────────────────── */
 
+  now = () => (this.options.now ?? Date.now)();
+
+  /** The sign-in as it is right now, after time limits. */
+  currentSignIn(): SignInState {
+    const { signIn } = this;
+    if (signIn.status !== "signed_out" && this.now() >= signIn.expiresAt) {
+      this.setSignIn({
+        status: "signed_out",
+        reason: signIn.status === "signed_in" ? "expired" : "challenge_expired",
+      });
+    }
+    return this.signIn;
+  }
+
+  setSignIn(state: SignInState) {
+    this.signIn = state;
+    this.options.signInStorage?.save(state);
+    this.emit(["auth"]);
+  }
+
+  actAs(memberId: string) {
+    const signedInAt = this.now();
+    this.setSignIn({ status: "signed_in", memberId, signedInAt, expiresAt: signedInAt + SIGN_IN_LASTS_MS });
+  }
+
+  /** Empty when nobody is signed in. */
+  get actorId(): string {
+    const signIn = this.currentSignIn();
+    return signIn.status === "signed_in" ? signIn.memberId : "";
+  }
+
   actor(): TeamMember {
-    const member = this.db.team.find((m) => m.id === this.actorId);
+    const { actorId } = this;
+    const member = this.db.team.find((m) => m.id === actorId);
     if (!member || member.status !== "active") {
       throw new ServiceError("unauthenticated", "Sign in to continue.");
     }
@@ -97,8 +156,10 @@ export class MockContext {
 
   /** Finds one record. Records outside the member's scope look the same as missing ones. */
   find<T extends { id: string; applicationId: string }>(records: T[], id: string, what: string): T {
+    // Identity first, so a visitor without a sign-in learns nothing about which ids exist.
+    const actor = this.actor();
     const record = records.find((r) => r.id === id);
-    if (!record || !hasApplicationAccess(this.actor(), record.applicationId)) {
+    if (!record || !hasApplicationAccess(actor, record.applicationId)) {
       throw new ServiceError("not_found", `This ${what} could not be found.`);
     }
     return record;

@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
-import { PageHeader } from "@/components/ui/panel";
+import { PageHeader, Panel } from "@/components/ui/panel";
 import { SegmentedControl } from "@/components/ui/tabs";
 import { DemoTag } from "@/components/ui/tag";
+import { DemoControls, ResetDemoButton } from "@/features/demo/demo-controls";
+import { START_PAGE } from "@/lib/return-path";
 import { usePreferences } from "@/state/preferences";
 import { Controls } from "./controls";
 import { Data } from "./data";
-import { DemoPanel } from "./demo-panel";
 import { Foundations } from "./foundations";
 import { Response } from "./response";
 import { States } from "./states";
@@ -58,7 +60,9 @@ export function DesignSystemView() {
     <>
       <div className="top-0 z-30 border-b border-line bg-canvas sm:sticky">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6">
-          <Logo />
+          <Link href={START_PAGE} aria-label="Back to the console" className="rounded-md">
+            <Logo />
+          </Link>
           <Appearance />
         </div>
       </div>
@@ -68,7 +72,13 @@ export function DesignSystemView() {
           description="The parts the console is built from, connected to simulated data. Use it to review the design before the pages are built."
           tags={<DemoTag />}
         />
-        <DemoPanel />
+        <Panel
+          title="Demonstration controls"
+          description="Everything below reacts to these. Nothing leaves this browser tab."
+          actions={<ResetDemoButton />}
+        >
+          <DemoControls />
+        </Panel>
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[10rem_minmax(0,1fr)]">
           <nav aria-label="Sections" className="lg:sticky lg:top-20 lg:self-start">
             <ul className="-mx-2 flex flex-wrap lg:grid">

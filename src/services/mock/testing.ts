@@ -7,10 +7,10 @@ import { createMockServices } from ".";
 export const NOW = Date.UTC(2026, 3, 12, 14, 22);
 export const MINUTE = 60_000;
 
-/** A fresh demo at a fixed moment, without the simulated network delay. */
+/** A fresh demo at a fixed moment, signed in as the owner, without the simulated network delay. */
 export function setup(options: MockOptions = {}) {
   vi.useFakeTimers({ now: NOW });
-  return createMockServices({ latency: [0, 0], ...options });
+  return createMockServices({ latency: [0, 0], signedInAs: "mem_owner", ...options });
 }
 
 /** Lets every response action under way reach its result. */

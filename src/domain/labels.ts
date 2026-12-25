@@ -1,3 +1,4 @@
+import type { Permission } from "./permissions";
 import type {
   ActionStatus,
   ActivitySeries,
@@ -165,4 +166,17 @@ export const roleLabel: Record<Role, string> = {
   security_admin: "Security Administrator",
   security_analyst: "Security Analyst",
   auditor: "Read-Only Auditor",
+};
+
+export const permissionLabel: Record<Permission, string> = {
+  "record.view": "See security records",
+  "incident.triage": "Take incidents and write notes",
+  "incident.manage": "Assign and close incidents",
+  "response.request": "Ask for response actions",
+  "response.execute": "Carry out response actions",
+  "response.approve": "Decide on requests of others",
+  "rule.manage": "Change detection rules",
+  "integration.manage": "Manage applications and integrations",
+  "team.manage": "Manage the team and its permissions",
+  "report.export": "Create and export reports",
 };

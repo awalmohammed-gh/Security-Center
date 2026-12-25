@@ -1,4 +1,4 @@
-import type { SnapshotStorage } from "./context";
+import type { SignInState, SignInStorage, SnapshotStorage } from "./context";
 import type { DemoSnapshot } from "./database";
 
 const KEY = "rexal-demo-data";
@@ -33,6 +33,30 @@ export const sessionSnapshotStorage: SnapshotStorage = {
       sessionStorage.removeItem(KEY);
     } catch {
       // Nothing was stored.
+    }
+  },
+};
+
+const SIGN_IN_KEY = "rexal-demo-sign-in";
+
+/**
+ * Remembers which fictional member is signed in, so a page refresh does not
+ * sign them out. There is no token in it, and nothing here grants real access.
+ */
+export const sessionSignInStorage: SignInStorage = {
+  load() {
+    try {
+      const raw = sessionStorage.getItem(SIGN_IN_KEY);
+      return raw ? (JSON.parse(raw) as SignInState) : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  save(state) {
+    try {
+      sessionStorage.setItem(SIGN_IN_KEY, JSON.stringify(state));
+    } catch {
+      // The sign-in then lasts until the page is refreshed.
     }
   },
 };

@@ -20,7 +20,8 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. It leads to `/design-system`, the review page.
+Open <http://localhost:3000/design-system>, the review page. Since Phase 2 it asks
+you to sign in first, with an account shown on the page.
 Things to try there:
 
 - Open a session, revoke it, and watch the request become a confirmed result.
@@ -250,7 +251,8 @@ something breaks. They never show internal details.
 ## Follow one click through the code
 
 What happens when you revoke a session on the review page
-(`src/features/design-system/response.tsx`):
+(`src/features/design-system/response.tsx`, and since Phase 2
+`src/features/sessions/session-sheet.tsx`):
 
 1. **You open a row.** `DataTable` calls `onOpen`, and `SessionSheet` loads that
    session with `queries.session(id)`.

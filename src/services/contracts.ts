@@ -16,6 +16,7 @@ import type {
   NetworkSource,
   ResponseAction,
   Restriction,
+  Role,
   SecurityEvent,
   Severity,
   TeamMember,
@@ -121,7 +122,36 @@ export interface CreateRestrictionInput {
   incidentId?: string;
 }
 
+/** Who is signed in to the console. It never carries a token or a password. */
+export type SignInSession =
+  | { status: "signed_out"; reason?: SignedOutReason }
+  /** The password was right, and a second factor is still needed. The address is masked. */
+  | { status: "mfa_required"; email: string }
+  | { status: "signed_in"; member: TeamMember; signedInAt: ISODate; expiresAt: ISODate };
+
+export type SignedOutReason = "signed_out" | "expired" | "challenge_expired" | "too_many_codes";
+export type SecondFactor = "authenticator" | "recovery_code";
+
+export const SEARCH_KINDS = ["application", "incident", "account", "session", "event"] as const;
+export type SearchKind = (typeof SEARCH_KINDS)[number];
+
+export interface SearchHit {
+  kind: SearchKind;
+  id: string;
+  applicationId: string;
+  title: string;
+  detail: string;
+}
+
+export interface SearchGroup {
+  kind: SearchKind;
+  /** All matches, of which `hits` holds the first few. */
+  total: number;
+  hits: SearchHit[];
+}
+
 export type Topic =
+  | "auth"
   | "applications"
   | "events"
   | "incidents"
@@ -138,6 +168,20 @@ export interface SecurityCenterService {
   /** Pushes the topics that changed. The live client can back this with SSE. */
   subscribe(listener: (topics: Topic[]) => void): () => void;
 
+  auth: {
+    session(): Promise<SignInSession>;
+    /** Checks the password. A second factor is always asked for afterwards. */
+    signIn(input: { email: string; password: string }): Promise<SignInSession>;
+    verify(input: { method: SecondFactor; code: string }): Promise<SignInSession>;
+    signOut(): Promise<void>;
+    /** Resolves the same way whether or not the account exists. */
+    requestPasswordReset(input: { email: string }): Promise<void>;
+  };
+  platform: {
+    /** Fails when the console's own service does not respond. */
+    health(): Promise<{ checkedAt: ISODate }>;
+    search(input: { scope: ApplicationScope; text: string }): Promise<SearchGroup[]>;
+  };
   applications: {
     list(): Promise<Application[]>;
     get(id: string): Promise<Application>;
@@ -185,10 +229,7 @@ export interface SecurityCenterService {
     list(): Promise<AppNotification[]>;
     markRead(ids: string[] | "all"): Promise<void>;
   };
-  team: {
-    list(): Promise<TeamMember[]>;
-    current(): Promise<TeamMember>;
-  };
+  team: { list(): Promise<TeamMember[]> };
 }
 
 /** Demonstration-only controls. The live build will not provide these. */
@@ -203,12 +244,21 @@ export type ScenarioId =
 export type DemoFault = "none" | "unavailable" | "rate_limited" | "forbidden";
 
 export interface DemoControls {
+  /** Made-up credentials. They open this demonstration and nothing else. */
+  readonly signIn: {
+    accounts: { email: string; name: string; role: Role; note?: string }[];
+    password: string;
+    code: string;
+    recoveryCode: string;
+  };
   readonly scenarios: { id: ScenarioId; name: string; description: string }[];
   runScenario(id: ScenarioId): { applicationId: string; incidentId?: string; summary: string };
   /** Restores the seeded records, relative to the current time. */
   reset(): void;
-  /** Changes which team member the demo acts as. */
+  /** Changes which team member is signed in, without signing in again. */
   actAs(memberId: string): void;
+  /** Ends the sign-in as if its time had run out. */
+  expireSignIn(): void;
   /** The failure being simulated right now. */
   readonly fault: DemoFault;
   /** Makes every request fail in a chosen way, for reviewing error states. */

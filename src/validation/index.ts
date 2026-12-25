@@ -27,6 +27,24 @@ export const ipSchema = z
   )
   .transform(canonicalIp);
 
+export const signInSchema = z.object({
+  email: z.string().trim().pipe(z.email("Enter the email address of your account.")),
+  password: z.string().min(1, "Enter your password."),
+});
+
+export const resetSchema = signInSchema.pick({ email: true });
+
+export const secondFactorSchema = {
+  authenticator: z
+    .string()
+    .transform((code) => code.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6}$/, "Enter the 6 digits from your authenticator app.")),
+  recovery_code: z
+    .string()
+    .transform((code) => code.replace(/\s/g, "").toUpperCase())
+    .pipe(z.string().regex(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/, "Recovery codes look like ABCD-1234.")),
+};
+
 const MAX_RESTRICTION_MINUTES = 30 * 24 * 60;
 
 export const restrictionSchema = z.object({

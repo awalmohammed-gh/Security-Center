@@ -1,5 +1,6 @@
 import type { DemoControls, SecurityCenterService } from "../contracts";
 import { createAnalyticsApi } from "./analytics";
+import { createAuthApi } from "./auth";
 import { MockContext, type MockOptions } from "./context";
 import {
   createApplicationsApi,
@@ -10,6 +11,7 @@ import {
 import { ResponseEngine } from "./response-engine";
 import { createActionsApi, createNetworkApi, createSessionsApi } from "./responses";
 import { createDemoControls } from "./scenarios";
+import { createPlatformApi } from "./search";
 
 export interface MockServices {
   service: SecurityCenterService;
@@ -25,6 +27,8 @@ export function createMockServices(options?: MockOptions): MockServices {
     service: {
       mode: "demo",
       subscribe: (listener) => ctx.subscribe(listener),
+      auth: createAuthApi(ctx),
+      platform: createPlatformApi(ctx),
       applications: createApplicationsApi(ctx),
       events: createEventsApi(ctx),
       analytics: createAnalyticsApi(ctx),

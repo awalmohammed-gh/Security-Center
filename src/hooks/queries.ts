@@ -36,6 +36,15 @@ type InRange<Q> = Omit<Q, "window"> & { range?: TimeRange };
  * instants when the query runs, so refreshing always moves the window to now.
  */
 export const queries = {
+  signIn: () => read(["sign-in"], ["auth", "team"], (s) => s.auth.session()),
+  health: () => ({ ...read(["health"], ["auth"], (s) => s.platform.health()), refetchInterval: 60_000 }),
+  search: (scope: ApplicationScope, text: string) => ({
+    ...readSteadily(scope, ["search", text], ["incidents", "sessions", "events", "applications"], (s) =>
+      s.platform.search({ scope, text }),
+    ),
+    enabled: text.length > 1,
+  }),
+
   applications: () => read(["applications"], ["applications"], (s) => s.applications.list()),
   application: (id: string) => read(["application", id], ["applications"], (s) => s.applications.get(id)),
   integrations: (scope: ApplicationScope) =>
@@ -82,7 +91,6 @@ export const queries = {
 
   notifications: () => read(["notifications"], ["notifications"], (s) => s.notifications.list()),
   team: () => read(["team"], ["team"], (s) => s.team.list()),
-  currentMember: () => read(["current-member"], ["team"], (s) => s.team.current()),
 };
 
 /** Runs a change. The service announces what it touched, so views reload by themselves. */
@@ -104,7 +112,8 @@ export function useScope() {
 
 /** What the signed-in member may do. Everything is refused until the member is known. */
 export function usePermissions() {
-  const { data: member } = useQuery(queries.currentMember());
+  const { data: signIn } = useQuery(queries.signIn());
+  const member = signIn?.status === "signed_in" ? signIn.member : undefined;
   return {
     member,
     can: (permission: Permission, applicationId?: string) =>

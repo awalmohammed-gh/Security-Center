@@ -1,6 +1,6 @@
 import type { DemoControls, SecurityCenterService } from "./contracts";
 import { createMockServices } from "./mock";
-import { sessionSnapshotStorage } from "./mock/storage";
+import { sessionSignInStorage, sessionSnapshotStorage } from "./mock/storage";
 
 /**
  * The only place that decides where data comes from.
@@ -15,7 +15,8 @@ interface Services {
 
 let services: Services | undefined;
 
-const create = (): Services => createMockServices({ storage: sessionSnapshotStorage });
+const create = (): Services =>
+  createMockServices({ storage: sessionSnapshotStorage, signInStorage: sessionSignInStorage });
 
 export function getServices(): Services {
   if (typeof window === "undefined") {

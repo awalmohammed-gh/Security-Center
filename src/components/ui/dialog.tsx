@@ -39,12 +39,13 @@ export function Dialog({ open, onOpenChange, title, description, footer, wide, c
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={OVERLAY} />
         <DialogPrimitive.Content
+          data-covers-page
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
           className={cn(FRAME, wide ? "sm:max-w-3xl" : "sm:max-w-lg")}
           {...(!description && { "aria-describedby": undefined })}
         >
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div className="grid gap-1">
               <DialogPrimitive.Title className="text-section">{title}</DialogPrimitive.Title>
               {description && (
@@ -56,9 +57,9 @@ export function Dialog({ open, onOpenChange, title, description, footer, wide, c
             <DialogPrimitive.Close asChild>
               <IconButton icon={X} label="Close" size="sm" className="-mt-0.5 -mr-1.5" />
             </DialogPrimitive.Close>
-          </header>
+          </div>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <footer className={FOOTER}>{footer}</footer>}
+          {footer && <div className={FOOTER}>{footer}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
@@ -193,14 +194,14 @@ function ConfirmForm({
           </Notice>
         )}
       </div>
-      <footer className={FOOTER}>
+      <div className={FOOTER}>
         <AlertDialog.Cancel asChild>
           <Button variant="ghost">Cancel</Button>
         </AlertDialog.Cancel>
         <Button type="submit" variant={tone} loading={pending}>
           {confirmLabel}
         </Button>
-      </footer>
+      </div>
     </form>
   );
 }
@@ -239,7 +240,7 @@ export function Sheet({ open, onOpenChange, recordId, title, eyebrow, footer, ch
             "shadow-pop outline-none md:max-w-lg",
           )}
         >
-          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
             <div className="grid min-w-0 gap-1">
               {eyebrow && <div className="text-caption text-muted">{eyebrow}</div>}
               <DialogPrimitive.Title className="text-section">{title}</DialogPrimitive.Title>
@@ -247,11 +248,11 @@ export function Sheet({ open, onOpenChange, recordId, title, eyebrow, footer, ch
             <DialogPrimitive.Close asChild>
               <IconButton icon={X} label="Close panel" size="sm" className="-mr-1.5" />
             </DialogPrimitive.Close>
-          </header>
+          </div>
           <div key={recordId} className="flex-1 overflow-y-auto px-5 py-4">
             {children}
           </div>
-          {footer && <footer className={FOOTER}>{footer}</footer>}
+          {footer && <div className={FOOTER}>{footer}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

@@ -1,8 +1,9 @@
-import { BACKGROUND_TEMPLATES } from "./event-templates";
 import { reportsEvent } from "@/domain/catalog";
 import type { DemoControls, ScenarioId, Topic } from "../contracts";
+import { demoSignIn } from "./auth";
 import type { MockContext } from "./context";
 import type { DemoDatabase } from "./database";
+import { BACKGROUND_TEMPLATES } from "./event-templates";
 import { createIncident } from "./incident-factory";
 import type { ResponseEngine } from "./response-engine";
 import { seedAccounts } from "./seed-reference";
@@ -41,6 +42,7 @@ export const SCENARIOS: DemoControls["scenarios"] = [
 ];
 
 const ALL_TOPICS: Topic[] = [
+  "auth",
   "applications",
   "events",
   "incidents",
@@ -344,6 +346,7 @@ const RUNNERS: Record<ScenarioId, (ctx: MockContext, engine: ResponseEngine) => 
 export function createDemoControls(ctx: MockContext, engine: ResponseEngine): DemoControls {
   return {
     scenarios: SCENARIOS,
+    signIn: demoSignIn(ctx.db.team),
     get fault() {
       return ctx.fault;
     },
@@ -380,8 +383,11 @@ export function createDemoControls(ctx: MockContext, engine: ResponseEngine): De
       ctx.emit(ALL_TOPICS);
     },
     actAs(memberId) {
-      ctx.actorId = memberId;
+      ctx.actAs(memberId);
       ctx.emit(ALL_TOPICS);
+    },
+    expireSignIn() {
+      ctx.setSignIn({ status: "signed_out", reason: "expired" });
     },
     setFault(fault) {
       ctx.fault = fault;

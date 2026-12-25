@@ -17,8 +17,11 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. For now it shows the design system, where you can
-try the finished parts. The console pages follow phase by phase.
+Open <http://localhost:3000> and sign in with one of the made-up accounts on the
+page. Their password and code are shown there. Never enter a real password.
+
+Sign-in, navigation, search and notifications work. The pages follow phase by
+phase, and each says what it will offer until then.
 
 ## Check it
 
@@ -32,3 +35,4 @@ This runs the types, the lint rules, the tests and a production build.
 
 - [Roadmap](docs/roadmap.md): what is done, and what comes next
 - [Phase 1: project foundation](docs/phase-1-foundation.md): the code explained
+- [Phase 2: sign-in and application shell](docs/phase-2-sign-in-and-shell.md): the code explained

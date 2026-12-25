@@ -5,7 +5,6 @@ import { Play, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Panel } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { roleLabel } from "@/domain/labels";
 import { queries, usePermissions } from "@/hooks/queries";
@@ -21,38 +20,19 @@ const FAULTS: { value: DemoFault; label: string }[] = [
 ];
 
 /** Drives the simulation: who is acting, what happens, and what goes wrong. */
-export function DemoPanel() {
+export function DemoControls() {
   const demo = useDemo();
   const { data: team } = useQuery(queries.team());
   const { member } = usePermissions();
   const [scenario, setScenario] = useState<ScenarioId>("compromised_session");
-  // The service holds the current failure. Changing it here only needs a new render.
-  const [, rerender] = useState(0);
 
   const run = () => {
     const result = demo?.runScenario(scenario);
     if (result) toast({ title: "Scenario added to the demo", description: result.summary });
   };
   return (
-    <Panel
-      title="Demonstration controls"
-      description="Everything below reacts to these. Nothing leaves this browser tab."
-      actions={
-        <Button
-          size="sm"
-          variant="outline"
-          icon={RotateCcw}
-          onClick={() => {
-            demo?.reset();
-            rerender((n) => n + 1);
-            toast({ title: "Demo data was reset" });
-          }}
-        >
-          Reset demo data
-        </Button>
-      }
-    >
-      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-[1fr_1.4fr_1fr_auto]">
+    <div className="@container">
+      <div className="grid grid-cols-1 items-start gap-4 @lg:grid-cols-2 @4xl:grid-cols-[1fr_1.4fr_1fr_auto]">
         <Field label="Act as" required hint={member && roleLabel[member.role]}>
           <Select
             value={member?.id}
@@ -83,10 +63,7 @@ export function DemoPanel() {
         <Field label="Simulated failure" required hint="Applies to every request until switched off.">
           <Select
             value={demo?.fault ?? "none"}
-            onValueChange={(fault) => {
-              demo?.setFault(fault);
-              rerender((n) => n + 1);
-            }}
+            onValueChange={(fault) => demo?.setFault(fault)}
             options={FAULTS}
           />
         </Field>
@@ -102,6 +79,23 @@ export function DemoPanel() {
           </Button>
         </div>
       </div>
-    </Panel>
+    </div>
+  );
+}
+
+export function ResetDemoButton() {
+  const demo = useDemo();
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      icon={RotateCcw}
+      onClick={() => {
+        demo?.reset();
+        toast({ title: "Demo data was reset" });
+      }}
+    >
+      Reset demo data
+    </Button>
   );
 }

@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
+import { START_PAGE } from "@/lib/return-path";
 
-/** Phase 2 points this at the dashboard, or at sign-in. */
+/** The dashboard leads to the sign-in by itself when nobody is signed in. */
 export default function Home() {
-  redirect("/design-system");
+  redirect(START_PAGE);
 }

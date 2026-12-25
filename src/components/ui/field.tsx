@@ -1,12 +1,12 @@
 "use client";
 
-import { Check, CircleAlert, Minus, Search, X } from "lucide-react";
+import { Check, CircleAlert, Eye, EyeOff, Minus, Search, X } from "lucide-react";
 import {
   Checkbox as CheckboxPrimitive,
   RadioGroup as RadioPrimitive,
   Switch as SwitchPrimitive,
 } from "radix-ui";
-import { createContext, use, useId, type ComponentProps, type ReactNode } from "react";
+import { createContext, use, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { CONTROL } from "./styles";
 
@@ -72,6 +72,25 @@ export function Field({ label, hint, error, required, className, children }: Fie
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input autoComplete="off" className={cn(CONTROL, className)} {...useField()} {...props} />;
+}
+
+/** A password field whose content can be checked before it is sent. */
+export function PasswordInput(props: Omit<ComponentProps<"input">, "type" | "className">) {
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
+  return (
+    <div className="relative">
+      <Input {...props} type={shown ? "text" : "password"} spellCheck={false} className="pr-11" />
+      <button
+        type="button"
+        aria-label={shown ? "Hide password" : "Show password"}
+        onClick={() => setShown(!shown)}
+        className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-md text-muted hover:text-ink pointer-coarse:w-11"
+      >
+        <Icon className="size-4" aria-hidden />
+      </button>
+    </div>
+  );
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {

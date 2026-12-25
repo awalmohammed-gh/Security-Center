@@ -2,7 +2,8 @@
 
 import type { UseQueryResult } from "@tanstack/react-query";
 import { CircleAlert, Lock, RefreshCw, SearchX, ServerCrash, Timer, type LucideIcon } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useCountdown } from "@/hooks/use-countdown";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/format";
 import { describeError, toServiceError, type ServiceErrorCode } from "@/services/errors";
@@ -36,31 +37,23 @@ const ERROR_ICONS: Partial<Record<ServiceErrorCode, LucideIcon>> = {
   unavailable: ServerCrash,
 };
 
-function useCountdown(seconds: number) {
-  const [left, setLeft] = useState(seconds);
-  const running = left > 0;
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => setLeft((value) => value - 1), 1000);
-    return () => clearInterval(timer);
-  }, [running]);
-  return left;
-}
-
 interface ErrorStateProps {
   error: unknown;
   onRetry?: () => void;
   retrying?: boolean;
+  /** Makes the title the heading of the page. */
+  page?: boolean;
   className?: string;
 }
 
 /** Says what went wrong and what to do next. Offers a retry only when that can help. */
-export function ErrorState({ error, onRetry, retrying, className }: ErrorStateProps) {
+export function ErrorState({ error, onRetry, retrying, page, className }: ErrorStateProps) {
   const { title, message, guidance, error: known } = describeError(error);
   const wait = useCountdown(known.retryAfterSeconds ?? 0);
   return (
     <div role="alert">
       <EmptyState
+        page={page}
         icon={ERROR_ICONS[known.code] ?? CircleAlert}
         title={title}
         className={className}

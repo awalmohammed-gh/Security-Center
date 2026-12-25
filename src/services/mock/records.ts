@@ -245,9 +245,6 @@ export function createReferenceApis(
           for (const n of canSee()) if (ids === "all" || ids.includes(n.id)) n.read = true;
         }),
     },
-    team: {
-      list: () => ctx.read(() => (ctx.actor(), ctx.db.team)),
-      current: () => ctx.read(() => ctx.actor()),
-    },
+    team: { list: () => ctx.read(() => (ctx.actor(), ctx.db.team)) },
   };
 }

@@ -105,7 +105,7 @@ describe("saving and resetting", () => {
     await settle();
     const expected = await everything(first);
     const { createMockServices } = await import(".");
-    expect(await everything(createMockServices({ latency: [0, 0], storage }))).toEqual(expected);
+    expect(await everything(createMockServices({ latency: [0, 0], signedInAs: "mem_owner", storage }))).toEqual(expected);
   });
 
   it("finishes an action that was under way when the page was refreshed", async () => {
@@ -120,7 +120,7 @@ describe("saving and resetting", () => {
     });
     await vi.advanceTimersByTimeAsync(1_000);
     const { createMockServices } = await import(".");
-    const second = createMockServices({ latency: [0, 0], storage });
+    const second = createMockServices({ latency: [0, 0], signedInAs: "mem_owner", storage });
     expect((await second.service.actions.get(id)).status).toBe("requested");
     await settle();
     expect((await second.service.actions.get(id)).status).toBe("enforced");

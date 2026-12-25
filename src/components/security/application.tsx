@@ -9,7 +9,7 @@ import { Tag } from "@/components/ui/tag";
 import { queries } from "@/hooks/queries";
 import { cn } from "@/lib/cn";
 
-const ICONS: Record<ApplicationIcon, LucideIcon> = {
+export const APP_ICONS: Record<ApplicationIcon, LucideIcon> = {
   leaf: Leaf,
   store: Store,
   home: House,
@@ -19,7 +19,7 @@ const ICONS: Record<ApplicationIcon, LucideIcon> = {
 };
 
 export function AppIcon({ icon, className }: { icon: ApplicationIcon; className?: string }) {
-  const Icon = ICONS[icon];
+  const Icon = APP_ICONS[icon];
   return (
     <span
       aria-hidden
