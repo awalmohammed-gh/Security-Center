@@ -205,6 +205,11 @@
     scrollbar-color: var(--line-strong) transparent;
   }
 
+  /* Keeps a focused element from ending up under the sticky top bar. */
+  html:has([data-top-bar]) {
+    scroll-padding-top: 4.5rem;
+  }
+
   body {
     background: var(--canvas);
     color: var(--ink);

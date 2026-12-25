@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlannedPage } from "@/features/planned/planned-page";
+import { DashboardView } from "@/features/dashboard/dashboard-view";
 
 export const metadata: Metadata = { title: "Security Dashboard" };
 
 export default function Page() {
-  return <PlannedPage path="/dashboard" />;
+  return <DashboardView />;
 }

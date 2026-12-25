@@ -183,6 +183,8 @@ export const INCIDENT_STATUSES = [
   "false_positive",
 ] as const;
 export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
+/** Incidents that still need somebody. Contained ones are under control, but not finished. */
+export const OPEN_INCIDENT_STATUSES: IncidentStatus[] = ["open", "investigating"];
 
 /** Keeps detection, human activity and confirmed results distinguishable. */
 export type TimelineKind = "detection" | "investigator" | "requested" | "confirmed" | "failed";

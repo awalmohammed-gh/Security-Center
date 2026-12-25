@@ -6,17 +6,6 @@ interface Plan {
 
 /** Pages that are not built yet. Each entry goes away when its page arrives. */
 export const PLANS: Record<string, Plan> = {
-  "/dashboard": {
-    phase: 3,
-    description:
-      "Monitor security events, investigate threats, and manage protection across your connected applications.",
-    offers: [
-      "Figures that lead to the records behind them",
-      "Activity over the last hour, day, week, month or a custom period",
-      "Open incidents by severity, and the ones that need attention first",
-      "Which applications report, and which have stopped",
-    ],
-  },
   "/activity": {
     phase: 4,
     description: "Every security event that your applications report, as it arrives.",

@@ -93,30 +93,45 @@ interface ScenarioResult {
   summary: string;
 }
 
+const reporting = (db: DemoDatabase) =>
+  db.applications.filter((a) => a.monitoringStatus === "operational" || a.monitoringStatus === "degraded");
+
+/** Adds everyday events, spread over the last few minutes. They never lead to an incident. */
+function addBackground(
+  db: DemoDatabase,
+  count: number,
+  minutes: number,
+  suitable: (template: (typeof BACKGROUND_TEMPLATES)[number]) => boolean = () => true,
+) {
+  const apps = reporting(db);
+  for (let i = 0; i < count; i++) {
+    const app = db.random.pick(apps);
+    const template = db.random.weighted(
+      BACKGROUND_TEMPLATES.filter((t) => suitable(t) && reportsEvent(app.monitoring, t.type)),
+    );
+    const people = seedAccounts[app.id].filter((a) => template.subject !== "privileged" || a.privileged);
+    db.addEvent({
+      type: template.type,
+      applicationId: app.id,
+      occurredAt: db.ago(db.random.next() * minutes),
+      summary: template.summary,
+      severity: template.severity,
+      outcome: template.outcome,
+      series: template.series,
+      request: template.request,
+      metadata: template.metadata ?? {},
+      account: db.random.pick(people),
+      sourceIp: template.withIp ? db.random.documentationIp() : undefined,
+    });
+  }
+}
+
 const RUNNERS: Record<ScenarioId, (ctx: MockContext, engine: ResponseEngine) => ScenarioResult> = {
   normal({ db }) {
-    const apps = db.applications.filter((a) => a.monitoringStatus === "operational" || a.monitoringStatus === "degraded");
     const count = 18;
-    for (let i = 0; i < count; i++) {
-      const app = db.random.pick(apps);
-      const template = db.random.weighted(
-        BACKGROUND_TEMPLATES.filter((t) => t.severity === "info" && reportsEvent(app.monitoring, t.type)),
-      );
-      const people = seedAccounts[app.id].filter((a) => template.subject !== "privileged" || a.privileged);
-      db.addEvent({
-        type: template.type,
-        applicationId: app.id,
-        occurredAt: db.ago(db.random.next() * 5),
-        summary: template.summary,
-        severity: template.severity,
-        outcome: template.outcome,
-        request: template.request,
-        metadata: template.metadata ?? {},
-        account: db.random.pick(people),
-        sourceIp: template.withIp ? db.random.documentationIp() : undefined,
-      });
-    }
-    return { applicationId: apps[0].id, summary: `Added ${count} ordinary events. No incident was created.` };
+    addBackground(db, count, 5, (template) => template.severity === "info");
+    const { id: applicationId } = reporting(db)[0];
+    return { applicationId, summary: `Added ${count} ordinary events. No incident was created.` };
   },
 
   failed_logins({ db }) {
@@ -132,7 +147,7 @@ const RUNNERS: Record<ScenarioId, (ctx: MockContext, engine: ResponseEngine) => 
       requestVolume: 268,
       networkNote: "Ownership of this address is not confirmed.",
       description: "Someone tried to sign in to a marketplace administrator account 24 times. None succeeded.",
-      rationale: "There is no authenticated session, so there is nothing to sign out.",
+      rationale: "24 attempts failed within 8 minutes, all from one source. No session exists, so there is nothing to sign out.",
       endpoints: ["POST /api/admin/login"],
       suggestedActions: ["rate_limit", "block_ip", "escalate", "mark_false_positive"],
       evidence: [
@@ -377,6 +392,13 @@ export function createDemoControls(ctx: MockContext, engine: ResponseEngine): De
       }
       ctx.emit(ALL_TOPICS);
       return result;
+    },
+    receiveEvents() {
+      const count = 1 + Math.floor(ctx.db.random.next() * 5);
+      addBackground(ctx.db, count, 1);
+      ctx.db.commitEvents();
+      ctx.emit(["events", "applications"]);
+      return count;
     },
     reset() {
       ctx.reset();

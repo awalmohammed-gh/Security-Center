@@ -122,6 +122,15 @@ export interface CreateRestrictionInput {
   incidentId?: string;
 }
 
+export type OverviewReport = "figures" | "activity" | "incidents";
+
+/** A table that is ready to be saved. Every row says that it is simulated, if it is. */
+export interface ReportTable {
+  fileName: string;
+  columns: string[];
+  rows: (string | number)[][];
+}
+
 /** Who is signed in to the console. It never carries a token or a password. */
 export type SignInSession =
   | { status: "signed_out"; reason?: SignedOutReason }
@@ -194,6 +203,8 @@ export interface SecurityCenterService {
   analytics: {
     overview(scope: ApplicationScope, window: DateWindow): Promise<OverviewMetrics>;
     activity(scope: ApplicationScope, window: DateWindow): Promise<ActivityBucket[]>;
+    /** Checks the permission to export, and records the export in the audit log. */
+    export(input: { report: OverviewReport; scope: ApplicationScope; window: DateWindow }): Promise<ReportTable>;
   };
   incidents: {
     list(query: IncidentQuery): Promise<Incident[]>;
@@ -253,6 +264,8 @@ export interface DemoControls {
   };
   readonly scenarios: { id: ScenarioId; name: string; description: string }[];
   runScenario(id: ScenarioId): { applicationId: string; incidentId?: string; summary: string };
+  /** Adds the few events that could have arrived since the last look. Returns how many. */
+  receiveEvents(): number;
   /** Restores the seeded records, relative to the current time. */
   reset(): void;
   /** Changes which team member is signed in, without signing in again. */

@@ -376,7 +376,7 @@ export const INCIDENT_SEED: IncidentSpec[] = [
     requestVolume: 412,
     networkNote: "Hosting provider network. Ownership of the address is not confirmed.",
     description: "Someone tried to sign in to a store administrator account 38 times. None succeeded.",
-    rationale: "There is no authenticated session, so there is nothing to sign out.",
+    rationale: "38 attempts failed within 14 minutes, all from one source. No session exists, so there is nothing to sign out.",
     endpoints: ["POST /api/admin/login"],
     suggestedActions: ["rate_limit", "block_ip", "escalate", "mark_false_positive"],
     evidence: [{ ...failedLogin, count: 38, minutesBefore: [14, 0] }],

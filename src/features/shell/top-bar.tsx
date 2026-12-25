@@ -21,7 +21,7 @@ export function TopBar() {
   const { theme, sidebarCollapsed, update } = usePreferences();
   const demo = useDemo();
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-canvas px-2 sm:px-4 md:gap-2 md:px-6">
+    <header data-top-bar className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-canvas px-2 sm:px-4 md:gap-2 md:px-6">
       <IconButton
         icon={MenuIcon}
         label="Open navigation"

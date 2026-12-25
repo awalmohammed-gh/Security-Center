@@ -175,7 +175,7 @@ export class MockContext {
   }
 
   /** Records the refused attempt in the audit log, then refuses it. */
-  refuse(attempted: string, applicationId: string, target: string, message: string): never {
+  refuse(attempted: string, applicationId: string | undefined, target: string, message: string): never {
     this.audit({ action: `${attempted} refused`, applicationId, target, result: "denied" });
     this.emit(["audit"]);
     throw new ServiceError("forbidden", message);
